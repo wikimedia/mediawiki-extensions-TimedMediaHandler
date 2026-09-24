@@ -57,6 +57,33 @@ class TimedMediaTransformOutputTest extends MediaWikiMediaTestCase {
 	}
 
 	/**
+	 * @param string $filename
+	 * @param string $mimeType
+	 * @dataProvider providerGetAttribs
+	 */
+	public function testGetAttribs( string $filename, string $mimeType ) {
+		$this->overrideConfigValue( MainConfigNames::NativeImageLazyLoading, true );
+
+		$file = $this->dataFile( $filename, $mimeType );
+		$thumbnail = $file->transform( [ 'width' => 250 ] );
+		$this->assertTrue( $thumbnail && !$thumbnail->isError() );
+
+		$attribs = $thumbnail->getAttribs();
+		$this->assertSame( $thumbnail->getUrl(), $attribs['src'] );
+		$this->assertSame( $thumbnail->getWidth(), $attribs['width'] );
+		$this->assertSame( $thumbnail->getHeight(), $attribs['height'] );
+		$this->assertSame( 'async', $attribs['decoding'] );
+		$this->assertSame( 'lazy', $attribs['loading'] );
+	}
+
+	public static function providerGetAttribs(): array {
+		return [
+			'video' => [ 'test5seconds.electricsheep.300x400.ogv', 'application/ogg' ],
+			'audio' => [ 'bunny.stereo.audio.vorbis.ogg', 'application/ogg' ],
+		];
+	}
+
+	/**
 	 * @param int $thumbWidth Requested width
 	 * @param array[] $sources
 	 * @param array[] $sortedSources
