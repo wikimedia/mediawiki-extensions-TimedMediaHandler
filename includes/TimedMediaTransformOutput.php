@@ -124,6 +124,35 @@ class TimedMediaTransformOutput extends MediaTransformOutput {
 		return $url;
 	}
 
+	/** @inheritDoc */
+	public function getAttribs( array $options = [] ): array {
+		// Similar to ThumbnailImage::getAttribs(), but for the poster of the video
+		$mainConfig = MediaWikiServices::getInstance()->getMainConfig();
+		$nativeImageLazyLoading = $mainConfig->get( MainConfigNames::NativeImageLazyLoading );
+
+		$attribs = parent::getAttribs( $options );
+		$attribs += [
+			'src' => $this->getUrl(),
+			'decoding' => 'async',
+		];
+
+		if ( $options['loading'] ?? $nativeImageLazyLoading ) {
+			$attribs['loading'] = $options['loading'] ?? 'lazy';
+		}
+
+		if ( empty( $options['no-dimensions'] ) ) {
+			$attribs['width'] = $this->width;
+			$attribs['height'] = $this->height;
+		}
+
+		$responsiveUrls = array_diff( $this->responsiveUrls, [ $this->getUrl() ] );
+		if ( $responsiveUrls ) {
+			$attribs['srcset'] = Html::srcSet( $responsiveUrls );
+		}
+
+		return $attribs;
+	}
+
 	/**
 	 * TODO get the local path
 	 * @return mixed
