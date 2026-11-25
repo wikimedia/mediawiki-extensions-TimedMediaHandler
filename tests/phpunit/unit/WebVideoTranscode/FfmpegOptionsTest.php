@@ -4,26 +4,28 @@ namespace MediaWiki\TimedMediaHandler\Tests\Unit\WebVideoTranscode;
 
 use MediaWiki\Config\Config;
 use MediaWiki\FileRepo\File\File;
+use MediaWiki\TimedMediaHandler\WebVideoTranscode\FfmpegOptions;
+use MediaWiki\TimedMediaHandler\WebVideoTranscode\RemuxSources;
 use MediaWiki\TimedMediaHandler\WebVideoTranscode\TranscodePreset;
-use MediaWiki\TimedMediaHandler\WebVideoTranscode\WebVideoTranscodeJob;
 use PHPUnit\Framework\TestCase;
 use Wikimedia\TestingAccessWrapper;
 
 /**
- * @covers \MediaWiki\TimedMediaHandler\WebVideoTranscode\WebVideoTranscodeJob
+ * @covers \MediaWiki\TimedMediaHandler\WebVideoTranscode\FfmpegOptions
  */
-class WebVideoTranscodeJobTest extends TestCase {
+class FfmpegOptionsTest extends TestCase {
 
 	/**
-	 * Test TranscodePreset -> string transformations in WebVideoTranscodeJob
-	 *
-	 * Avoid dependencies on broader MW functionality by subclassing the constructor
-	 *
 	 * @param int $sourceWidth
 	 * @param int $sourceHeight
+	 * @param RemuxSources|null $remux
 	 * @return TestingAccessWrapper
 	 */
-	private function createJob( int $sourceWidth, int $sourceHeight ): TestingAccessWrapper {
+	private function createOptions(
+		int $sourceWidth,
+		int $sourceHeight,
+		?RemuxSources $remux = null
+	): TestingAccessWrapper {
 		$mockFile = $this->createMock( File::class );
 		$mockFile->method( 'getWidth' )
 			->willReturn( $sourceWidth );
@@ -36,18 +38,10 @@ class WebVideoTranscodeJobTest extends TestCase {
 		$mockFile->method( 'getName' )
 			->willReturn( 'Some_file_name' );
 
-		$params = [];
 		$config = $this->createMock( Config::class );
 		$config->method( 'get' )
 			->willReturn( 0 );
-		// New class to mock the constructor
-		$job = new class( $params, $config, $mockFile ) extends WebVideoTranscodeJob {
-			public function __construct( $params, protected readonly Config $config, $file ) {
-				$this->params = $params;
-				$this->file = $file;
-			}
-		};
-		return TestingAccessWrapper::newFromObject( $job );
+		return TestingAccessWrapper::newFromObject( new FfmpegOptions( $config, $mockFile, $remux ) );
 	}
 
 	private function getBasicOpts( $transcodePreset, $numberOfRenditions ): array {
@@ -69,7 +63,7 @@ class WebVideoTranscodeJobTest extends TestCase {
 	}
 
 	public function testFfmpegAddMPEGDASHOptions_allSizesLargerThanOriginal() {
-		$job = $this->createJob( 100, 100 );
+		$ffmpeg = $this->createOptions( 100, 100 );
 		$transcodePreset = new TranscodePreset( [
 			'type' => 'application/dash+xml',
 			'videoCodec' => 'vp9',
@@ -103,12 +97,12 @@ class WebVideoTranscodeJobTest extends TestCase {
 				'-speed:v:0 3',
 				'-crf:v:0 37',
 			] ),
-			$job->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset )
+			$ffmpeg->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset )
 		);
 	}
 
 	public function testFfmpegAddMPEGDASHOptions() {
-		$job = $this->createJob( 3840, 2160 );
+		$ffmpeg = $this->createOptions( 3840, 2160 );
 		$transcodePreset = new TranscodePreset( [
 			'type' => 'application/dash+xml',
 			'videoCodec' => 'vp9',
@@ -164,12 +158,12 @@ class WebVideoTranscodeJobTest extends TestCase {
 				'-crf:v:2 37',
 				'-tile-columns:v:2 2',
 			] ),
-			$job->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset )
+			$ffmpeg->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset )
 		);
 	}
 
 	public function testFfmpegAddMPEGDASHOptions_sizeLimit() {
-		$job = $this->createJob( 320, 180 );
+		$ffmpeg = $this->createOptions( 320, 180 );
 		$transcodePreset = new TranscodePreset( [
 			'type' => 'application/dash+xml',
 			'videoCodec' => 'vp9',
@@ -205,12 +199,12 @@ class WebVideoTranscodeJobTest extends TestCase {
 				'-speed:v:0 3',
 				'-crf:v:0 37',
 			] ),
-			$job->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset )
+			$ffmpeg->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset )
 		);
 	}
 
 	public function testFfmpegAddMPEGDASHOptions_adjustAspect() {
-		$job = $this->createJob( 320, 320 );
+		$ffmpeg = $this->createOptions( 320, 320 );
 		$transcodePreset = new TranscodePreset( [
 			'type' => 'application/dash+xml',
 			'videoCodec' => 'vp9',
@@ -237,12 +231,13 @@ class WebVideoTranscodeJobTest extends TestCase {
 				'-speed:v:0 3',
 				'-crf:v:0 37',
 			] ),
-			$job->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset )
+			$ffmpeg->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset )
 		);
 	}
 
 	public function testFfmpegAddMPEGDashOptions_remux() {
-		$job = $this->createJob( 1906, 1046 );
+		$remux = new RemuxSources( [ 'v0', 'v1', 'v2' ] );
+		$ffmpeg = $this->createOptions( 1906, 1046, $remux );
 		$transcodePreset = new TranscodePreset( [
 			'type' => 'application/dash+xml',
 			'videoCodec' => 'vp9',
@@ -291,12 +286,13 @@ class WebVideoTranscodeJobTest extends TestCase {
 				'-map 1:v',
 				'-map 2:v',
 			],
-			$job->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset, true )
+			$ffmpeg->ffmpegAddMPEGDASHOptions( '7x2160p.vp9.mpd', $transcodePreset, $remux )
 		);
 	}
 
 	public function testFfmpegAddMPEGDashOptions_hlsPlaylist() {
-		$job = $this->createJob( 426, 240 );
+		$remux = new RemuxSources( [ 'v0' ] );
+		$ffmpeg = $this->createOptions( 426, 240, $remux );
 		$transcodePreset = new TranscodePreset( [
 			'type' => 'application/dash+xml',
 			'videoCodec' => 'vp9',
@@ -321,14 +317,14 @@ class WebVideoTranscodeJobTest extends TestCase {
 				'-aspect 426:240',
 				'-map 0:v',
 			],
-			$job->ffmpegAddMPEGDASHOptions( '3x1080p.vp9.fmp4.mpd', $transcodePreset, true )
+			$ffmpeg->ffmpegAddMPEGDASHOptions( '3x1080p.vp9.fmp4.mpd', $transcodePreset, $remux )
 		);
 	}
 
 	public function testFfmpegAddMPEGDashOptions_remuxFromDash() {
-		$job = $this->createJob( 1280, 720 );
 		// Tracks joined from mpeg-dash chunks: video first, then audio
-		$job->remuxAudioInput = 2;
+		$remux = new RemuxSources( [ 'v0', 'v1', 'a' ], 2 );
+		$ffmpeg = $this->createOptions( 1280, 720, $remux );
 		$transcodePreset = new TranscodePreset( [
 			'type' => 'application/dash+xml',
 			'videoCodec' => 'vp9',
@@ -355,13 +351,13 @@ class WebVideoTranscodeJobTest extends TestCase {
 				'-map 0:v',
 				'-map 1:v',
 			],
-			$job->ffmpegAddMPEGDASHOptions( '3x1080p.vp9.fmp4.mpd', $transcodePreset, true )
+			$ffmpeg->ffmpegAddMPEGDASHOptions( '3x1080p.vp9.fmp4.mpd', $transcodePreset, $remux )
 		);
 	}
 
 	public function testFfmpegAddMPEGDashOptions_remuxFromDashWithoutAudio() {
-		$job = $this->createJob( 426, 240 );
-		$job->remuxAudioInput = null;
+		$remux = new RemuxSources( [ [ 'v0' ] ], null );
+		$ffmpeg = $this->createOptions( 426, 240, $remux );
 		$transcodePreset = new TranscodePreset( [
 			'type' => 'application/dash+xml',
 			'videoCodec' => 'vp9',
@@ -373,7 +369,7 @@ class WebVideoTranscodeJobTest extends TestCase {
 		] );
 		$this->assertNotContains(
 			'-map 0:a?',
-			$job->ffmpegAddMPEGDASHOptions( '3x1080p.vp9.fmp4.mpd', $transcodePreset, true )
+			$ffmpeg->ffmpegAddMPEGDASHOptions( '3x1080p.vp9.fmp4.mpd', $transcodePreset, $remux )
 		);
 	}
 }
