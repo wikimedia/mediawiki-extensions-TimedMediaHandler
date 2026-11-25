@@ -18,7 +18,6 @@ class TranscodePriorityTest extends MediaWikiIntegrationTestCase {
 			'long video' => [ '240p.vp9.webm', 901, false ],
 			'long DASH' => [ '3x1080p.vp9.mpd', 3600, false ],
 			'long audio' => [ 'mp3', 3600, true ],
-			'long audio track of a video' => [ 'stereo.audio.mp3', 3600, true ],
 		];
 	}
 

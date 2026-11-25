@@ -17,7 +17,6 @@ use MediaWiki\Deferred\DeferredUpdates;
 use MediaWiki\FileRepo\File\File;
 use MediaWiki\FileRepo\IForeignRepoWithDB;
 use MediaWiki\FileRepo\IForeignRepoWithMWApi;
-use MediaWiki\FileRepo\LocalRepo;
 use MediaWiki\JobQueue\Jobs\HTMLCacheUpdateJob;
 use MediaWiki\JobQueue\JobSpecification;
 use MediaWiki\MainConfigNames;
@@ -29,7 +28,6 @@ use MediaWiki\TimedMediaHandler\Handlers\MP3Handler\MP3Handler;
 use MediaWiki\TimedMediaHandler\Handlers\MP4Handler\MP4Handler;
 use MediaWiki\TimedMediaHandler\Handlers\OggHandler\OggHandler;
 use MediaWiki\TimedMediaHandler\Handlers\WAVHandler\WAVHandler;
-use MediaWiki\TimedMediaHandler\HLS\Multivariant;
 use MediaWiki\TimedMediaHandler\TimedMediaHandler;
 use MediaWiki\Title\Title;
 use Wikimedia\FileBackend\FSFile\TempFSFile;
@@ -337,7 +335,6 @@ class WebVideoTranscode {
 			$transcodeSet = self::transcodePresets()->enabledVideoTranscodes();
 		}
 
-		$lastHLS = null;
 		foreach ( $transcodeSet as $transcodeKey ) {
 			if ( static::isTranscodeKeyPlayable( $transcodeKey ) &&
 				 static::isTranscodeEnabled( $file, $transcodeKey )
@@ -345,27 +342,6 @@ class WebVideoTranscode {
 				// Try and add the source
 				static::addSourceIfReady( $file, $sources, $transcodeKey, $options );
 			}
-			$settings = self::transcodePresets()->findByKey( $transcodeKey );
-			if ( $settings->streaming === 'hls' && static::isTranscodeReady( $file, $transcodeKey ) ) {
-				$lastHLS = $transcodeKey;
-			}
-		}
-		if ( $lastHLS ) {
-			$src = static::getTranscodedUrlForFile( $file, 'm3u8' );
-			$settings = self::transcodePresets()->findByKey( $lastHLS );
-			[ $width, $height ] = static::getMaxSizeTransform(
-				$file,
-				$settings->getMaxSize() ?? '0x0'
-			);
-			$sources[] = [
-				'src' => $src,
-				'title' => wfMessage( 'timedmedia-derivative-desc-m3u8' )->text(),
-				'type' => self::HLS_CONTENT_TYPE,
-				'shorttitle' => wfMessage( 'timedmedia-derivative-desc-m3u8' )->text(),
-				'transcodekey' => 'm3u8',
-				'width' => $width,
-				'height' => $height,
-			];
 		}
 		if ( count( $sources ) == 0 ) {
 			$sources[] = $original;
@@ -375,19 +351,13 @@ class WebVideoTranscode {
 	}
 
 	/**
-	 * Does this transcode key represent a directly-playable type?
-	 * If not it's a backing track for adaptive streaming, and should
-	 * not be exposed directly as a downloadable/playable derivative.
+	 * Is this a known transcode key?
 	 *
 	 * @param string $transcodeKey
 	 * @return bool
 	 */
 	public static function isTranscodeKeyPlayable( $transcodeKey ) {
-		$settings = self::transcodePresets()->findByKey( $transcodeKey );
-		if ( !$settings ) {
-			return false;
-		}
-		return !$settings->streaming;
+		return self::transcodePresets()->findByKey( $transcodeKey ) !== null;
 	}
 
 	/**
@@ -495,7 +465,6 @@ class WebVideoTranscode {
 		// Remove files by key:
 		$urlsToPurge = [];
 		$filesToPurge = [];
-		$hasHLS = false;
 		foreach ( $removeKeys as $tKey ) {
 			$urlPath = static::getTranscodedUrlForFile( $file, $tKey );
 			$filePath = static::getDerivativeFilePath( $file, $tKey );
@@ -503,12 +472,6 @@ class WebVideoTranscode {
 			$filesToPurge[] = $filePath;
 
 			$options = self::transcodePresets()->findByKey( $tKey );
-			if ( $options?->streaming === 'hls' ) {
-				$urlsToPurge[] = $urlPath . '.m3u8';
-				$filesToPurge[] = $filePath . '.m3u8';
-				$hasHLS = true;
-			}
-
 			if ( $options?->type === 'application/dash+xml' ) {
 				if ( !$file->repo->fileExists( $filePath ) ) {
 					wfDebug( "Skipping chunk deletion for non-existent DASH manifest" );
@@ -531,11 +494,6 @@ class WebVideoTranscode {
 				$urlsToPurge[] = preg_replace( '/\.mpd$/', '.m3u8', $urlPath );
 				$filesToPurge[] = preg_replace( '/\.mpd$/', '.m3u8', $filePath );
 			}
-		}
-		if ( $hasHLS && $transcodeKey === null ) {
-			// Delete all derivatives including the main hls manifest
-			$urlsToPurge[] = static::getTranscodedUrlForFile( $file, 'm3u8' );
-			$filesToPurge[] = static::getDerivativeFilePath( $file, 'm3u8' );
 		}
 		$status = $file->getRepo()->quickPurgeBatch( $filesToPurge );
 		self::logStatus( 'Deletion failed', $status );
@@ -560,10 +518,6 @@ class WebVideoTranscode {
 
 		// Remove from local WebVideoTranscode cache:
 		static::clearTranscodeCache( $titleObj->getDBkey() );
-		if ( $transcodeKey !== null ) {
-			// We only removed a single transcode, so we need to update the manifests
-			static::updateStreamingManifests( $file );
-		}
 	}
 
 	/**
@@ -813,67 +767,6 @@ class WebVideoTranscode {
 	}
 
 	/**
-	 * Regenerate the streaming manifests, currently the HLS multivariant playlist,
-	 * to refer to available completed transcodes. If there are no available
-	 * compatible transcodes the playlist will be written out empty.
-	 *
-	 * Simultaneous attempts to overwrite will result in whichever commits to
-	 * the filesystem or other backend last "winning". Locks in the database
-	 * have been known to cause production problems, and a more thorough queueing
-	 * system might be wise to look into later.
-	 *
-	 * @param File $file base file to check for transcodes on
-	 */
-	public static function updateStreamingManifests( File $file ): Status {
-		$fileName = $file->getTitle()->getDBkey();
-		$repo = $file->getRepo();
-		if ( !$repo instanceof LocalRepo ) {
-			return Status::newGood();
-		}
-		$dbw = $repo->getPrimaryDB();
-
-		// Note that trying to use a database lock here plays hell with many
-		// many scenarios in production, it seems, especially when deleting
-		// files.
-		//
-		// See [T348689](https://phabricator.wikimedia.org/T348689) etc.
-		//
-		// To in future: serialize these updates through the job queue
-		// or something else *clever* and non-destructive in terms of wait
-		// states.
-
-		static::clearTranscodeCache( $fileName );
-
-		// Currently only HLS streaming is output.
-		$m3u8 = "$fileName.m3u8";
-		$keys = [];
-		foreach ( self::transcodePresets()->allPresets() as $key => $settings ) {
-			if ( $settings->streaming === 'hls' && static::isTranscodeReady( $file, $key ) ) {
-				$keys[] = $key;
-			}
-		}
-		// @todo look up the frame rate and final bitrates and use those
-		$multivariant = new Multivariant( $fileName, $keys );
-		$playlist = $multivariant->playlist();
-
-		$tmpFileFactory = new TempFSFileFactory();
-		$tmpFile = $tmpFileFactory->newTempFSFile( $m3u8, 'm3u8' );
-		if ( !$tmpFile ) {
-			return Status::newFatal( 'm3u8-error-create-temp', $m3u8 );
-		}
-		$result = file_put_contents( $tmpFile->getPath(), $playlist );
-		if ( $result === false ) {
-			return Status::newFatal( 'm3u8-error-write-temp', $m3u8 );
-		}
-
-		$result = $repo->quickImport(
-			$tmpFile,
-			$file->getTranscodedPath( $m3u8 )
-		);
-		return $result;
-	}
-
-	/**
 	 * Make sure all relevant transcodes for the given file are tracked in the
 	 * transcodes table; add entries for any missing ones.
 	 *
@@ -940,11 +833,6 @@ class WebVideoTranscode {
 				$sourceCodecs = $handler->getStreamTypes( $file );
 				$sourceCodec = $sourceCodecs ? strtolower( $sourceCodecs[0] ) : '';
 				return ( $sourceCodec !== $settings->audioCodec );
-			}
-			if ( $settings->streaming && $settings->novideo ) {
-				// Streaming audio should be generated for all formats
-				// if audio is present on the file, and for none if not.
-				return $handler->hasAudio( $file );
 			}
 			if (
 				$settings->type !== 'application/dash+xml' &&
@@ -1142,11 +1030,6 @@ class WebVideoTranscode {
 
 		foreach ( self::transcodePresets()->enabledVideoTranscodes() as $tKey ) {
 			$tsettings = self::transcodePresets()->findByKey( $tKey );
-			if ( $tsettings->novideo ) {
-				// This is an audio track for a video streaming set.
-				// Always generate it.
-				return true;
-			}
 			if ( $tsettings->videoCodec === $vcodec ) {
 				$tmaxSize = static::getMaxSize( $tsettings->getMaxSize() ?? '' );
 				if ( $tmaxSize['width'] < $maxSize['width'] ) {

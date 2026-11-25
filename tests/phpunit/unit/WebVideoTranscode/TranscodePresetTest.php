@@ -40,7 +40,6 @@ class TranscodePresetTest extends TestCase {
 			'slices' => 'sl',
 			'tileColumns' => 'tc',
 			'novideo' => 'nv',
-			'streaming' => 'st',
 			'minChannels' => 'mc',
 			'fpsmax' => 'fm',
 			'noaudio' => 'na',

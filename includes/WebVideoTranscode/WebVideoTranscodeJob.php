@@ -16,7 +16,6 @@ use MediaWiki\Shell\CommandFactory;
 use MediaWiki\Shell\Shell;
 use MediaWiki\TimedMediaHandler\HLS\DashManifest;
 use MediaWiki\TimedMediaHandler\HLS\DashToHls;
-use MediaWiki\TimedMediaHandler\HLS\Segmenter;
 use MediaWiki\TimedMediaHandler\TimedMediaHandler;
 use MediaWiki\Title\Title;
 use RuntimeException;
@@ -274,7 +273,6 @@ class WebVideoTranscodeJob extends Job {
 			$this->lbFactory->closeAll( __METHOD__ );
 
 			// Check the codec see which encode method to call;
-			$streaming = $options->streaming;
 			$videoCodec = $options->videoCodec ?? '';
 			$codecs = [ 'vp9', 'h264', 'h263', 'mpeg4' ];
 			$twopass = (bool)$options->twopass;
@@ -359,26 +357,12 @@ class WebVideoTranscodeJob extends Job {
 			if ( $status === true && $filesize > 0 ) {
 
 				$file = $this->getFile();
-				$mediaFilename = WebVideoTranscode::getTranscodeFileBaseName( $file, $transcodeKey );
 				$mediaPath = WebVideoTranscode::getDerivativeFilePath( $file, $transcodeKey );
 				$storeOptions = null;
 				$playlistStoreOptions = [ 'headers' => [ 'Content-Type' => WebVideoTranscode::HLS_CONTENT_TYPE ] ];
 				$hlsMediaPlaylists = [];
 
-				if ( $streaming === 'hls' ) {
-					$playlistKey = $transcodeKey . '.m3u8';
-					$playlistFilename = WebVideoTranscode::getTranscodeFileBaseName( $file, $playlistKey );
-					$playlistPath = WebVideoTranscode::getDerivativeFilePath( $file, $playlistKey );
-					$playlistTemp = $this->getTargetPlaylistPath();
-
-					$segmenter = Segmenter::segment( $this->getTargetEncodePath() );
-					// @fixme put the 10-second segment target in a constant somewhere
-					$segmenter->consolidate( 10 );
-					$segmenter->rewrite();
-					$playlist = $segmenter->playlist( 10, $mediaFilename );
-
-					file_put_contents( $playlistTemp, $playlist );
-				} elseif ( $options->hlsPlaylist ) {
+				if ( $options->hlsPlaylist ) {
 					$playlistTemp = $this->getTargetPlaylistPath();
 					$playlistPath = preg_replace( '/\.mpd$/', '.m3u8', $mediaPath );
 					$hlsMediaPlaylists = $this->writeHlsPlaylists( $transcodeKey, $playlistTemp );
@@ -433,9 +417,6 @@ class WebVideoTranscodeJob extends Job {
 						$playlistPath,
 						$playlistStoreOptions
 					);
-					if ( $result->isOK() && $streaming === 'hls' ) {
-						WebVideoTranscode::updateStreamingManifests( $file );
-					}
 				}
 
 				if ( !$result->isOK() ) {
@@ -497,9 +478,6 @@ class WebVideoTranscodeJob extends Job {
 
 			$url = WebVideoTranscode::getTranscodedUrlForFile( $file, $transcodeKey );
 			$urls = [ $url ];
-			if ( $streaming === 'hls' ) {
-				$urls[] = "$url.m3u8";
-			}
 			if ( $options->hlsPlaylist ) {
 				$urls[] = preg_replace( '/\.mpd$/', '.m3u8', $url );
 			}
@@ -729,7 +707,6 @@ class WebVideoTranscodeJob extends Job {
 
 		$interval = $options->segmentDuration ?? 10;
 		$fps = 0;
-		$streaming = $options->streaming;
 		$transcodeKey = $this->params[ 'transcodeKey' ];
 		$extension = pathinfo( $transcodeKey, PATHINFO_EXTENSION ) ?: $transcodeKey;
 
@@ -844,34 +821,6 @@ class WebVideoTranscodeJob extends Job {
 		$movflagsOpts = [];
 		if ( WebVideoTranscode::isBaseMediaFormat( $extension ) ) {
 			$movflagsOpts[] = '-movflags +faststart';
-		}
-
-		if ( $streaming === 'hls' ) {
-			if ( WebVideoTranscode::isBaseMediaFormat( $extension ) ) {
-				// Don't use the HLS muxer, as it'll want to manage
-				// filenames and we have to rewrite everything anyway.
-				// We'll generate an .m3u8 from the file structure after.
-
-				if ( $options->novideo !== null ) {
-					// Audio-only tracks should be fragmented around the standard interval.
-					$movflagsOpts[] = '-movflags +empty_moov+default_base_moof';
-					$movflagsOpts[] = "-frag_duration {$interval}000000";
-				} else {
-					// Video keyframe interval is set to approximate the desired interval, but
-					// they may occur whenever the encoder thinks they would be desirable such
-					// as a visible scene change.
-					$movflagsOpts[] = '-movflags +frag_keyframe+empty_moov+default_base_moof';
-				}
-
-				// This is needed for opus on debian bullseye
-				$movflagsOpts[] = '-strict experimental';
-			} elseif ( $extension === 'mp3' ) {
-				// No additional options needed at present.
-			} else {
-				throw new TranscodeError(
-					"Invalid HLS track media type, expected .mp4, .m4v, .m4a, .mov, .3gp, or .mp3"
-				);
-			}
 		}
 
 		// implode all the options arrays in preparation for passing to the command

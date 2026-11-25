@@ -26,6 +26,11 @@ class DashToHls {
 
 	private const AUDIO_GROUP = 'audio';
 
+	/** RFC 6381 names that differ from the MPEG-DASH codecs attribute */
+	private const CODEC_MAP = [
+		'opus' => 'Opus',
+	];
+
 	/**
 	 * @param DashRepresentation[] $representations
 	 * @param Closure(DashRepresentation):string $mediaPlaylistName File name of the
@@ -62,7 +67,7 @@ class DashToHls {
 			'#EXT-X-TARGETDURATION:' . $target,
 			'#EXT-X-PLAYLIST-TYPE:VOD',
 			'#EXT-X-INDEPENDENT-SEGMENTS',
-			'#EXT-X-MAP:URI=' . Multivariant::quote( $rep->initialization ),
+			'#EXT-X-MAP:URI=' . self::quote( $rep->initialization ),
 		];
 		foreach ( $rep->segments as [ $name, $duration ] ) {
 			$out[] = sprintf( '#EXTINF:%.3f,', $duration );
@@ -90,16 +95,16 @@ class DashToHls {
 			$audioCodecs[] = self::hlsCodec( $rep->codecs );
 			$attrs = [
 				'TYPE' => 'AUDIO',
-				'GROUP-ID' => Multivariant::quote( self::AUDIO_GROUP ),
-				'NAME' => Multivariant::quote( "audio-{$rep->id}" ),
+				'GROUP-ID' => self::quote( self::AUDIO_GROUP ),
+				'NAME' => self::quote( "audio-{$rep->id}" ),
 				'DEFAULT' => $default ? 'YES' : 'NO',
 				'AUTOSELECT' => 'YES',
 			];
 			if ( $rep->channels ) {
-				$attrs['CHANNELS'] = Multivariant::quote( (string)$rep->channels );
+				$attrs['CHANNELS'] = self::quote( (string)$rep->channels );
 			}
-			$attrs['URI'] = Multivariant::quote( ( $this->mediaPlaylistName )( $rep ) );
-			$out[] = Multivariant::m3uLine( 'EXT-X-MEDIA', $attrs );
+			$attrs['URI'] = self::quote( ( $this->mediaPlaylistName )( $rep ) );
+			$out[] = self::m3uLine( 'EXT-X-MEDIA', $attrs );
 			$default = false;
 			// A variant's bandwidth includes the largest audio track it may be played with
 			$audioBitRate = $this->bitRates( $rep )[0];
@@ -114,7 +119,7 @@ class DashToHls {
 		// and shows the worst quality at first
 		foreach ( array_reverse( $videoReps ) as $rep ) {
 			$attrs = $this->bandwidthAttributes( $maxAudio ? [ $rep, $maxAudio ] : [ $rep ] );
-			$attrs['CODECS'] = Multivariant::quote(
+			$attrs['CODECS'] = self::quote(
 				implode( ',', array_merge( [ self::hlsCodec( $rep->codecs ) ], $audioCodecs ) ) );
 			if ( $rep->width && $rep->height ) {
 				$attrs['RESOLUTION'] = "{$rep->width}x{$rep->height}";
@@ -124,9 +129,9 @@ class DashToHls {
 				$attrs['FRAME-RATE'] = $frameRate;
 			}
 			if ( $audioReps ) {
-				$attrs['AUDIO'] = Multivariant::quote( self::AUDIO_GROUP );
+				$attrs['AUDIO'] = self::quote( self::AUDIO_GROUP );
 			}
-			$out[] = Multivariant::m3uLine( 'EXT-X-STREAM-INF', $attrs );
+			$out[] = self::m3uLine( 'EXT-X-STREAM-INF', $attrs );
 			$out[] = ( $this->mediaPlaylistName )( $rep );
 		}
 		return implode( "\n", $out ) . "\n";
@@ -174,7 +179,7 @@ class DashToHls {
 	}
 
 	private static function hlsCodec( string $codec ): string {
-		return Multivariant::HLS_CODEC_MAP[$codec] ?? $codec;
+		return self::CODEC_MAP[$codec] ?? $codec;
 	}
 
 	/**
@@ -187,5 +192,25 @@ class DashToHls {
 		}
 		$denominator = (int)( $m[2] ?? 1 );
 		return $denominator ? sprintf( '%.3f', (int)$m[1] / $denominator ) : null;
+	}
+
+	/**
+	 * Quote an attribute value (RFC 8216 4.2). There is no escaping, so
+	 * strip the characters a quoted-string can't contain.
+	 */
+	private static function quote( string $value ): string {
+		return '"' . str_replace( [ "\r", "\n", '"' ], [ ' ', ' ', "'" ], $value ) . '"';
+	}
+
+	/**
+	 * @param string $tag
+	 * @param array<string,string|int> $attrs
+	 */
+	private static function m3uLine( string $tag, array $attrs ): string {
+		$items = [];
+		foreach ( $attrs as $key => $value ) {
+			$items[] = "$key=$value";
+		}
+		return "#$tag:" . implode( ',', $items );
 	}
 }

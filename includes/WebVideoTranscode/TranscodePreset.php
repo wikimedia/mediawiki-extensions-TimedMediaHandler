@@ -54,9 +54,6 @@ class TranscodePreset {
 	/** @var string|null Whether to disable video in the transcode (e.g., "true"). Corresponds to ffmpeg option: -vn */
 	public ?string $novideo = null;
 
-	/** @var string|null Whether the transcode is optimized for streaming (e.g., "true"). Corresponds to ffmpeg option: -movflags */
-	public ?string $streaming = null;
-
 	/** @var string|null The minimum number of audio channels required. */
 	public ?string $minChannels = null;
 
