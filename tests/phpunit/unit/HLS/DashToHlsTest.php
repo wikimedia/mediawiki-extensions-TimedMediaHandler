@@ -45,12 +45,12 @@ class DashToHlsTest extends MediaWikiUnitTestCase {
 				'CHANNELS="1",URI="media-0.3x1080p.vp9.fmp4.m3u8"' . "\n" .
 			// Peak 1280000 bits / 4 s + 400000 bits / 4 s,
 			// average 2488000 bits / 10.007 s + 1000000 bits / 10.001 s
-			'#EXT-X-STREAM-INF:BANDWIDTH=420000,AVERAGE-BANDWIDTH=348617,CODECS="vp09.00.20.08,Opus",' .
-				'RESOLUTION=426x240,FRAME-RATE=30.000,AUDIO="audio"' . "\n" .
-			"media-1.3x1080p.vp9.fmp4.m3u8\n" .
 			'#EXT-X-STREAM-INF:BANDWIDTH=1100000,AVERAGE-BANDWIDTH=861059,CODECS="vp09.00.30.08,Opus",' .
 				'RESOLUTION=854x480,FRAME-RATE=30.000,AUDIO="audio"' . "\n" .
-			"media-2.3x1080p.vp9.fmp4.m3u8\n",
+			"media-2.3x1080p.vp9.fmp4.m3u8\n" .
+			'#EXT-X-STREAM-INF:BANDWIDTH=420000,AVERAGE-BANDWIDTH=348617,CODECS="vp09.00.20.08,Opus",' .
+				'RESOLUTION=426x240,FRAME-RATE=30.000,AUDIO="audio"' . "\n" .
+			"media-1.3x1080p.vp9.fmp4.m3u8\n",
 			$hls->multivariantPlaylist()
 		);
 	}
@@ -88,10 +88,10 @@ class DashToHlsTest extends MediaWikiUnitTestCase {
 			"#EXTM3U\n" .
 			"#EXT-X-VERSION:6\n" .
 			"#EXT-X-INDEPENDENT-SEGMENTS\n" .
-			'#EXT-X-STREAM-INF:BANDWIDTH=320000,AVERAGE-BANDWIDTH=248626,CODECS="vp09.00.20.08",' .
-				"RESOLUTION=426x240,FRAME-RATE=30.000\nmedia-1.3x1080p.vp9.fmp4.m3u8\n" .
 			'#EXT-X-STREAM-INF:BANDWIDTH=1000000,AVERAGE-BANDWIDTH=761068,CODECS="vp09.00.30.08",' .
-				"RESOLUTION=854x480,FRAME-RATE=30.000\nmedia-2.3x1080p.vp9.fmp4.m3u8\n",
+				"RESOLUTION=854x480,FRAME-RATE=30.000\nmedia-2.3x1080p.vp9.fmp4.m3u8\n" .
+			'#EXT-X-STREAM-INF:BANDWIDTH=320000,AVERAGE-BANDWIDTH=248626,CODECS="vp09.00.20.08",' .
+				"RESOLUTION=426x240,FRAME-RATE=30.000\nmedia-1.3x1080p.vp9.fmp4.m3u8\n",
 			$hls->multivariantPlaylist()
 		);
 	}

@@ -110,7 +110,9 @@ class DashToHls {
 		}
 		$audioCodecs = array_values( array_unique( $audioCodecs ) );
 
-		foreach ( $videoReps as $rep ) {
+		// Put highest quality first, since safari picks the first one
+		// and shows the worst quality at first
+		foreach ( array_reverse( $videoReps ) as $rep ) {
 			$attrs = $this->bandwidthAttributes( $maxAudio ? [ $rep, $maxAudio ] : [ $rep ] );
 			$attrs['CODECS'] = Multivariant::quote(
 				implode( ',', array_merge( [ self::hlsCodec( $rep->codecs ) ], $audioCodecs ) ) );
