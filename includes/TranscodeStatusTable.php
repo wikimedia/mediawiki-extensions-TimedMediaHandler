@@ -130,8 +130,8 @@ class TranscodeStatusTable {
 				// On failure, these should devolve to either downloading or loading a
 				// media file inline, depending on the format and browser and server
 				// config.
-				'downloadUrl' => $preset?->type === 'application/dash+xml'
-					? [] : wfAppendQuery( self::getSourceUrl( $file, $transcodeKey ), 'download' ),
+				'transcode-downloadable' => $preset?->type !== 'application/dash+xml',
+				'downloadUrl' => wfAppendQuery( self::getSourceUrl( $file, $transcodeKey ), 'download' ),
 				'html-transcode-status' => self::getStatusMsg( $file, $state ),
 				'transcode-duration' => $this->getTranscodeDuration( $file, $state ),
 			];
