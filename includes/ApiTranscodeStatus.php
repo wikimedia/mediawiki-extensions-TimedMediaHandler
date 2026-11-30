@@ -41,7 +41,7 @@ class ApiTranscodeStatus extends ApiQueryBase {
 			$result = $this->getResult();
 			$images = $this->repoGroup->findFiles( $titles );
 			/**
-			 * @var $img File
+			 * @var File $img
 			 */
 			foreach ( $images as $img ) {
 				// if its a "transcode" add the transcode status table output
