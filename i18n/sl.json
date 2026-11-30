@@ -164,6 +164,8 @@
 	"timedmedia-derivative-desc-mp3": "MP3",
 	"timedmedia-derivative-m4a": "AAC",
 	"timedmedia-derivative-desc-m4a": "AAC",
+	"timedmedia-derivative-3x1080p.vp9.fmp4.mpd": "VP9 (MP4) v delih",
+	"timedmedia-derivative-desc-3x1080p.vp9.fmp4.mpd": "VP9 v MP4 vdelih za DASH in HLS (240–1080 p)",
 	"timedmedia-resolution-120": "Nizka 120p",
 	"timedmedia-resolution-144": "Nizka 144p",
 	"timedmedia-resolution-160": "Nizka 160p",

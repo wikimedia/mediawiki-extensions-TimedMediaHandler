@@ -96,6 +96,8 @@
 	"timedmedia-derivative-desc-2160p.video.vp9.mp4": "Baahin muuqaal (2160p VP9)",
 	"timedmedia-derivative-3x1080p.vp9.mpd": "VP9 qaybo qaybsan",
 	"timedmedia-derivative-desc-3x1080p.vp9.mpd": "VP9 qaybo qaybo ah (240-1080p)",
+	"timedmedia-derivative-3x1080p.vp9.fmp4.mpd": "VP9 qaybo ah (MP4)",
+	"timedmedia-derivative-desc-3x1080p.vp9.fmp4.mpd": "VP9 qaybo ah oo ku jira MP4, loogu talagalay DASH iyo HLS (240-1080p)",
 	"timedmedia-derivative-7x2160p.vp9.mpd": "VP9 qaybo qaybo ah",
 	"timedmedia-derivative-desc-7x2160p.vp9.mpd": "VP9 qaybo qaybo ah (240-2160p)",
 	"timedmedia-resolution-120": "Hooseeya (120p)",

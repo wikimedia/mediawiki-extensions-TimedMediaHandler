@@ -44,7 +44,7 @@
 	"timedmedia-wav-short-audio": "پروندهٔ صوتی WAV، $1",
 	"timedmedia-wav-long-audio": "پروندهٔ صوتی WAV، مدت $1، $2 کلی",
 	"timedmedia-wav-pcm-required": "شما فقط می‌توانید PCM و WAV را بار کنید.",
-	"timedmedia-mp3-short-audio": "فایل صوتی ام‌پی‌تری، $1",
+	"timedmedia-mp3-short-audio": "پروندهٔ صوتی MP3، $1",
 	"timedmedia-mp3-long-audio": "پروندهٔ صوتی ام‌پی۳، مدت $1، $2 کلی",
 	"timedmedia-midi-short-audio": "پروندهٔ صوتی MIDI، $1",
 	"timedmedia-midi-long-audio": "پروندهٔ صوتی MIDI، مدت $1، $2 کلی",
