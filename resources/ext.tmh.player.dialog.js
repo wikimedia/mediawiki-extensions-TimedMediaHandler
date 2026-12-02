@@ -139,6 +139,10 @@ class MediaDialog extends OO.ui.ProcessDialog {
 			videojsPlayer.ready( () => {
 				videojsPlayer.one( 'canplay', () => {
 					$( indicator.$element ).detach();
+				} );
+				// Not canplay: iOS loads no media data before play(). The metadata
+				// comes after any source change, which would abort an earlier play().
+				videojsPlayer.one( 'loadedmetadata', () => {
 					videojsPlayer.play();
 					videojsPlayer.el().focus();
 				} );

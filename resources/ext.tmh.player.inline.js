@@ -85,6 +85,10 @@ class InlinePlayer {
 			} );
 		}
 
+		// On iOS, video.js replaces the element with a copy, which loses the permission
+		// to play that the autoplay hack got during the click. Keep the element.
+		videojs.getTech( 'Html5' ).prototype.movingMediaElementInDOM = true;
+
 		// Add translations for the plugins
 		// video.js translations don't have region postfixes (yet)
 		videojs.addLanguage( mw.config.get( 'wgUserLanguage' ).split( '-' )[ 0 ], {
