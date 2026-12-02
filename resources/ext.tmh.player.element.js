@@ -65,6 +65,30 @@ class MediaElement {
 		this.$element = $( element );
 		this.isAudio = element.tagName.toLowerCase() === 'audio';
 		this.$placeholder = null;
+
+		const $hlsSources = this.$element.children( 'source[type^="application/vnd.apple.mpegurl"]' );
+		if ( $hlsSources.length && MediaElement.failsHls( element ) ) {
+			// Play as before HLS. load() drops the source the browser already selected.
+			$hlsSources.remove();
+			this.element.load();
+		}
+	}
+
+	/**
+	 * Determine whether the browser claims HLS support, but fails to play our fMP4 HLS.
+	 * Safari 14 to 18 on iPhone loads it, but shows a black screen (T445938).
+	 * canPlayType() can't tell, so reject Safari before 26.
+	 *
+	 * @param {HTMLMediaElement} element
+	 * @return {boolean}
+	 */
+	static failsHls( element ) {
+		const version = navigator.userAgent.match( /\bVersion\/(\d+)/ );
+		// Same as videojs.browser.IS_ANY_SAFARI, but video.js is not loaded yet
+		const isSafari = /Safari/.test( navigator.userAgent ) &&
+			!/Chrome|CriOS|Android/.test( navigator.userAgent );
+		return element.canPlayType( 'application/vnd.apple.mpegurl' ) === '' ||
+			( isSafari && ( !version || Number( version[ 1 ] ) < 26 ) );
 	}
 
 	/**
@@ -276,9 +300,14 @@ class MediaElement {
 			} );
 		} else {
 			MediaElement.currentlyPlaying = true;
+			// The dialog plays the element bustAutoplay() played during the click: iOS
+			// allows only that one to play later. Keep a copy for the next dialog.
+			const $dialogElement = this.$element;
+			this.$element = $dialogElement.clone();
+			this.element = this.$element.get( 0 );
 			mw.loader.using( 'ext.tmh.player.dialog' ).then( () => {
 				MediaElement.$interstitial.detach();
-				return this.$element.showVideoPlayerDialog().always( () => {
+				return $dialogElement.showVideoPlayerDialog().always( () => {
 					// when showing of video player dialog ends
 					MediaElement.currentlyPlaying = false;
 				} );
@@ -318,12 +347,10 @@ class MediaElement {
 		// The reject promise of play is not that reliable when using <source> children
 		// It might not ever trigger
 		// https://developer.chrome.com/blog/play-request-was-interrupted/#danger-zone
-		this.element.play()
-			.then( () => {
-				setTimeout( () => {
-					this.element.pause();
-				}, 0 );
-			} );
+		// play() during the click is enough to allow playback later. Pause at once:
+		// the dialog plays this element, so any playing now would play the start twice.
+		this.element.play().catch( () => {} );
+		this.element.pause();
 	}
 }
 

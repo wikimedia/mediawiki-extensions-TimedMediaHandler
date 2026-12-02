@@ -6,13 +6,13 @@
 /**
  * Currently expects to be run on jQuery element
  *
- * @param {HTMLMediaElement} element
+ * @param {HTMLMediaElement} element Played in the dialog, and disposed when it closes
  * @return {jQuery.Promise<void>} promise which resolves after the dialog closes
  * @private
  */
 function initMediaPlayerDialog( element ) {
 	const MediaDialog = require( './ext.tmh.player.dialog.js' ),
-		$video = $( element ).clone(),
+		$video = $( element ),
 		isAudio = element.nodeName.toLowerCase() === 'audio';
 
 	if ( isAudio ) {
