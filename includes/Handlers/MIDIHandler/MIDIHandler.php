@@ -35,16 +35,11 @@ class MIDIHandler extends ID3Handler {
 	protected function getID3( $path ) {
 		$id3 = parent::getID3( $path );
 
-		// getID3 fails to calculate playtime for MIDI files without tempo events T414645
-		// This corrects the duration, until the time this is fixed upstream
-		if ( isset( $id3['midi']['totalticks'] ) && ( $id3['playtime_seconds'] ?? 0 ) <= 0 ) {
-			$ticksPerQuarterNote = $id3['midi']['raw']['ticksperqnote'] ?? ( 4 * 120 );
-			if ( $ticksPerQuarterNote > 0 ) {
-				$totalQuarterNotes = $id3['midi']['totalticks'] / $ticksPerQuarterNote;
-				// The MIDI standard specifies a default tempo of 120 BPM,
-				// which is 0.5 seconds per quarter note.
-				$id3['playtime_seconds'] = $totalQuarterNotes * 0.5;
-			}
+		// T446404: Workaround for decoding errors in the upstream james-heinrich/getid3
+		$playtime = $id3['playtime_seconds'] ?? 0;
+		if ( !is_finite( $playtime ) || $playtime < 0 || $playtime >= PHP_INT_MAX ) {
+			unset( $id3['playtime_seconds'] );
+			unset( $id3['bitrate'] );
 		}
 
 		return $id3;
@@ -85,6 +80,13 @@ class MIDIHandler extends ID3Handler {
 			->bitrateParams( $this->getBitRate( $file ) )
 			->sizeParams( $file->getSize() )
 			->escaped();
+	}
+
+	/** @inheritDoc */
+	public function getLength( $file ): float {
+		$length = parent::getLength( $file );
+		// T446404: Workaround for decoding errors in the upstream james-heinrich/getid3
+		return $length >= PHP_INT_MAX ? 0 : $length;
 	}
 
 	/** @inheritDoc */
