@@ -307,6 +307,13 @@ class MediaElement {
 			// Don't load non-DASH media during autoplay hack.
 			// This is needed by Safari 15 which supports DASH but has the old autoplay behaviour
 			this.element.src = URL.createObjectURL( new MediaSource() );
+		} else if ( !this.isInline() &&
+			this.$element.children( 'source[type^="application/vnd.apple.mpegurl"]' ).length > 0
+		) {
+			// Playing this element would load HLS before video.js sets the source,
+			// so play a copy without sources instead.
+			this.element.cloneNode().play().catch( () => {} );
+			return;
 		}
 		// The reject promise of play is not that reliable when using <source> children
 		// It might not ever trigger

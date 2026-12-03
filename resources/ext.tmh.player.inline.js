@@ -111,6 +111,10 @@ class InlinePlayer {
 
 		const $dashSources = this.$videoplayer.children( 'source[type="application/dash+xml"]' );
 		const useDash = InlinePlayer.supportsDash() && $dashSources.length > 0;
+		// Without DASH, the HLS playlist of the fMP4 DASH chunks is the "auto" source
+		const useHls = !useDash && this.$videoplayer.children(
+			'source[type^="application/vnd.apple.mpegurl"][data-transcodekey$=".mpd"]'
+		).length > 0 && this.videoplayer.canPlayType( 'application/vnd.apple.mpegurl' ) !== '';
 		if ( useDash ) {
 			this.playerConfig.preload = 'none';
 			this.$videoplayer.attr( { preload: 'none' } );
@@ -121,8 +125,11 @@ class InlinePlayer {
 			this.videoplayer.src = URL.createObjectURL( new MediaSource() );
 		} else {
 			$dashSources.remove();
-			// Future interactions go faster if we've preloaded a little.
-			this.$videoplayer.attr( { preload: 'metadata' } );
+			if ( !useHls ) {
+				// Future interactions go faster if we've preloaded a little.
+				// Not with HLS: its source is still in the DOM, and the switcher gets it below.
+				this.$videoplayer.attr( { preload: 'metadata' } );
+			}
 		}
 
 		if ( !this.isAudio ) {
@@ -150,21 +157,22 @@ class InlinePlayer {
 					}
 				}
 			}
-			// Without DASH, the "auto" source left is the HLS playlist of the
-			// same chunks. Prefer it when the browser plays HLS natively (Safari).
-			const useHls = !useDash && resolutions.includes( DASH_RES ) &&
-				this.videoplayer.canPlayType( 'application/vnd.apple.mpegurl' ) !== '';
 			const switcherConfig = this.playerConfig.plugins.videoJsResolutionSwitcher;
 			if ( useDash || useHls || defaultRes ) {
 				switcherConfig.default = ( useDash || useHls ) ? DASH_RES : defaultRes;
 			}
 			const $sources = this.$videoplayer.children( 'source' );
-			if ( useDash && $sources.length > 1 ) {
+			if ( ( useDash || useHls ) && $sources.length > 1 ) {
 				// Keep the non-DASH sources for the menu only. In the DOM the browser could
 				// load them, and given any source video.js would load DASH before the plugin.
 				switcherConfig.sources = $sources.get().map( videojs.dom.getAttributes );
 				this.playerConfig.sources = [];
 				$sources.remove();
+				if ( useHls ) {
+					// Drop the source the browser already selected from the DOM,
+					// else it loads when video.js sets preload
+					this.videoplayer.load();
+				}
 			}
 			if ( playerHeight >= 120 ) { // 5em === 65px
 				// We place the progressbar on top of the other controls
