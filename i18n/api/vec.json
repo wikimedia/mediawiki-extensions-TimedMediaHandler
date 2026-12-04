@@ -1,0 +1,31 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"apihelp-query+transcodestatus-summary": "Recupera el stato de ła transcodifega de na pàjina de file speçìfega.",
+	"apihelp-query+transcodestatus-example-1": "Recupera el stato de ła transcodifega par [[:File:Clip.webm]]",
+	"apihelp-query+videoinfo-summary": "Estende imageinfo par includar informasion so łe fonti de’l vìdeo (version derivà).",
+	"apihelp-query+videoinfo-example-1": "Recupera informasion so [[:File:Folgers.ogv]]",
+	"apihelp-query+videoinfo-paramvalue-prop-derivatives": "Xonta un array de version disponìbiłi in vari formati e całità de un file audio o vìdeo.",
+	"apihelp-query+videoinfo-paramvalue-prop-timedtext": "Xonta un array de sototìtołi, didascałie e descrision disponìbiłi de un file audio o vìdeo.",
+	"apihelp-timedtext-summary": "Fornise el contenuto de testo sincronixà par i ełementi &lt;track&gt;",
+	"apihelp-timedtext-param-title": "El tìtoło de’l file multimediałe par cui recuperar el testo sincronixà",
+	"apihelp-timedtext-param-pageid": "El pageid de’l file multimediałe par cui recuperar el testo sincronixà",
+	"apihelp-timedtext-param-trackformat": "El formato de file in cui retornar el testo sincronixà",
+	"apihelp-timedtext-param-lang": "Ła łengua de’l testo sincronixà da recuperar",
+	"apihelp-timedtext-example-1": "Recupera un file de sototìtołi SRT in tedesco par el file Example.ogv",
+	"apihelp-transcodereset-summary": "Łe utense co’l dirito «transcode-reset» łe poł reinpostar e tornar a exeguir na transcodifega.",
+	"apihelp-transcodereset-param-title": "El tìtoło de’l file multimediałe.",
+	"apihelp-transcodereset-param-transcodekey": "Ła ciave de transcodifega che te vołi reinpostar. Recùperała da [[Special:ApiHelp/query+transcodestatus|action=query&prop=transcodestatus]].",
+	"apihelp-transcodereset-example-1": "Reinpòsta tute łe transcodifeghe par [[:File:Clip.webm]]",
+	"apihelp-transcodereset-example-2": "Reinpòsta ła ciave de transcodifega «360_560kbs.webm» par [[:File:Clip.webm]]",
+	"apierror-timedmedia-disabledtranscode": "Ła transcodifega ła xe desativà so sta wiki.",
+	"apierror-timedmedia-invalidtranscodetitle": "$1 no’l se poł transcodifegar.",
+	"apierror-timedmedia-badtranscodekey": "Ciave de transcodifega mìa vàłida o desativà: $1",
+	"apierror-timedmedia-notenoughtimereset": "No xe pasà abastansa tenpo da l’ùltemo reinpostamento de sta transcodifega. Manca $1 prima de poderla reinpostar.",
+	"apierror-timedmedia-lang-notfound": "Łengua domandà mìa catà",
+	"apierror-timedmedia-no-timedtext-support": "Nissun suporto par TimedText",
+	"apierror-timedmedia-notlocal": "File mìa łocałe"
+}

@@ -165,6 +165,8 @@
 	"timedmedia-derivative-desc-m4a": "ای‌ای‌سي",
 	"timedmedia-derivative-3x1080p.vp9.mpd": "ټوټه‌شوې وي‌پي‌۹",
 	"timedmedia-derivative-desc-3x1080p.vp9.mpd": "ټوټه‌شوی وي‌پي‌۹ (۲۴۰-۱۰۸۰پ)",
+	"timedmedia-derivative-3x1080p.vp9.fmp4.mpd": "ټوټه‌شوی وي‌پي۹ (اېم‌پي‌۴)",
+	"timedmedia-derivative-desc-3x1080p.vp9.fmp4.mpd": "ټوټه‌شوی وي‌پي۹ اېم‌پي‌۴ کې DASH او HLS لپاره (۲۴۰-۱۰۸۰پ)",
 	"timedmedia-derivative-7x2160p.vp9.mpd": "ټوټه‌شوی وي‌پي‌۹",
 	"timedmedia-derivative-desc-7x2160p.vp9.mpd": "ټوټه‌شوی وي‌پي‌۹ (۲۴۰-۲۱۶۰پ)",
 	"timedmedia-resolution-120": "لږ ۱۲۰پ",
