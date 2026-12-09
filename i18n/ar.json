@@ -134,6 +134,8 @@
 	"timedmedia-derivative-desc-mp3": "إم بي 3",
 	"timedmedia-derivative-3x1080p.vp9.mpd": "VP9 المجزأ",
 	"timedmedia-derivative-desc-3x1080p.vp9.mpd": "VP9 مجزأ (240-1080 بكسل)",
+	"timedmedia-derivative-3x1080p.vp9.fmp4.mpd": "ملف فيديو VP9 مجزأ (MP4)",
+	"timedmedia-derivative-desc-3x1080p.vp9.fmp4.mpd": "تم تقسيم الفيديو VP9 إلى MP4، لـ DASH و HLS (240-1080p)",
 	"timedmedia-derivative-7x2160p.vp9.mpd": "VP9 المجزأ",
 	"timedmedia-derivative-desc-7x2160p.vp9.mpd": "مقطع VP9 (240-2160 بكسل)",
 	"timedmedia-resolution-120": "120ب منخفضة",
