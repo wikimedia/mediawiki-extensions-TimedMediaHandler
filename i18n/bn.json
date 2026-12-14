@@ -78,8 +78,6 @@
 	"timedmedia-derivative-desc-240p.mp4": "ছোট MP4 H.২৬৪ (২৪০P)",
 	"timedmedia-derivative-desc-144p.mjpeg.mov": "কুইকটাইম ভিডিও (১৪৪পি এমজেপিইজি)",
 	"timedmedia-derivative-desc-360p.mpeg4.mov": "কুইকটাইম ভিডিও (৩৬০পি এমপিইজি-৪ ভিজ্যুয়াল)",
-	"timedmedia-derivative-desc-m3u8": "এইচটিটিপি লাইভ স্ট্রিমিং",
-	"timedmedia-derivative-desc-480p.video.vp9.mp4": "স্ট্রিমিং ভিডিও (৪৮০পি ভিপি৯)",
 	"timedmedia-resolution-120": "নিম্ন ১২০p",
 	"timedmedia-resolution-144": "নিম্ন ১৪৪পি",
 	"timedmedia-resolution-160": "নিম্ন ১৬০p",
@@ -116,6 +114,5 @@
 	"videojs-subtitles-create": "সাবটাইটেল তৈরি করুন",
 	"videojs-captions-create": "ক্যাপশন তৈরি করুন",
 	"transcodestatistics": "ট্রান্সকোড পরিসংখ্যান",
-	"timedmedia-timedtext-title-edit-subtitles": "$2 ক্লিপের জন্য $1 সাবটাইটেল",
-	"m3u8-error-create-temp": "$1 এর জন্য অস্থায়ী ফাইল তৈরি করা ব্যর্থ হয়েছে"
+	"timedmedia-timedtext-title-edit-subtitles": "$2 ক্লিপের জন্য $1 সাবটাইটেল"
 }
