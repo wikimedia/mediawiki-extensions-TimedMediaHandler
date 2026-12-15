@@ -76,6 +76,15 @@ class InlinePlayer {
 		require( './mw-notifications/mw-notifications.js' );
 		require( './mw-hotkeys/mw-hotkeys.js' );
 
+		if ( window.MediaSource &&
+			!MediaSource.isTypeSupported( 'audio/mp4; codecs="opus"' ) &&
+			MediaSource.isTypeSupported( 'audio/mp4; codecs="Opus"' )
+		) {
+			videojs.Html5DashJS.hook( 'beforeinitialize', ( player, mediaPlayer ) => {
+				mediaPlayer.on( 'manifestLoaded', ( e ) => InlinePlayer.renameMp4Opus( e.data ) );
+			} );
+		}
+
 		// Add translations for the plugins
 		// video.js translations don't have region postfixes (yet)
 		videojs.addLanguage( mw.config.get( 'wgUserLanguage' ).split( '-' )[ 0 ], {
@@ -86,6 +95,27 @@ class InlinePlayer {
 		} );
 
 		InlinePlayer.initialized = true;
+	}
+
+	/**
+	 * ffmpeg names Opus in MP4 "opus", WebKit only accepts the registered "Opus"
+	 * and dash.js would drop the audio.
+	 * https://bugs.webkit.org/show_bug.cgi?id=336281
+	 *
+	 * @param {Object} manifest as parsed by dash.js
+	 * @private
+	 */
+	static renameMp4Opus( manifest ) {
+		// Replace everywhere in mp4 codecs specifications
+		const representations = manifest.Period_asArray
+			.flatMap( ( period ) => period.AdaptationSet_asArray )
+			.flatMap( ( adaptationSet ) => adaptationSet.Representation_asArray )
+			.filter( ( representation ) => /\/mp4$/.test( representation.mimeType ) && representation.codecs );
+		for ( const representation of representations ) {
+			representation.codecs = representation.codecs.split( ',' )
+				.map( ( codec ) => codec.trim() === 'opus' ? 'Opus' : codec )
+				.join( ',' );
+		}
 	}
 
 	/**
