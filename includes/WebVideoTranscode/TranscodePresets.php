@@ -255,6 +255,8 @@ class TranscodePresets {
 			'twopass' => false,
 			'audioCodec' => 'opus',
 			'audioBitrate' => '96k',
+			// Safari can't play multichannel Opus
+			'maxChannels' => '2',
 			// segment duration set to 4 - a compromise between number of files and chunk length
 			'segmentDuration' => '4',
 			'videoRenditions' => [
@@ -331,6 +333,7 @@ class TranscodePresets {
 			'twopass' => false,
 			'audioCodec' => 'opus',
 			'audioBitrate' => '96k',
+			'maxChannels' => '2',
 			'segmentDuration' => '4',
 			'videoRenditions' => self::RENDITIONS_3X1080P,
 		],
@@ -345,6 +348,7 @@ class TranscodePresets {
 			'twopass' => false,
 			'audioCodec' => 'opus',
 			'audioBitrate' => '96k',
+			'maxChannels' => '2',
 			'segmentDuration' => '4',
 			'hlsPlaylist' => 'true',
 			'videoRenditions' => self::RENDITIONS_3X1080P,
