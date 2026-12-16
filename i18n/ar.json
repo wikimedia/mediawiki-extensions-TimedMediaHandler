@@ -140,7 +140,7 @@
 	"timedmedia-subtitle-edit-desc": "حدد الترجمة الموجودة واضغط على زر \"{{int:timedmedia-subtitle-edit-go}}\".",
 	"timedmedia-subtitle-edit-go": "عدل",
 	"timedmedia-subtitle-no-video": "لا يوجد ملف وسائط مرتبط بصفحة الترجمة الحالية.",
-	"timedmedia-subtitle-no-subtitles": "لا توجد حاليًا ترجمات في $1 لهذا الملف الإعلامي، يمكنك [{{fullurl:{{FULLPAGENAME}}|action=edit}} تعديل هذه الصفحة] لإضافتها.",
+	"timedmedia-subtitle-no-subtitles": "لا توجد حالياً ترجمات مصاحبة باللغة $1 لملف الوسائط هذا. يمكنك [{{fullurl:{{FULLPAGENAME}}|action=edit}} تعديل هذه الصفحة] لإضافتها.",
 	"timedmedia-subtitle-remote": "النص المتزامن لهذا الملف مستضاف على $1",
 	"timedmedia-subtitle-remote-link": "يمكنك [$1 مطالعة صفحة الوصف] لهذا الملف على $2",
 	"timedmedia-subtitles-available": "ترجمات متوفرة",
