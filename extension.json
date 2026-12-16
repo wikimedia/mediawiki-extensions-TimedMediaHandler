@@ -465,7 +465,8 @@
 				"mw-subtitles-button/mw-subtitles-button.js",
 				"mw-endcard/mw-endcard.js",
 				"mw-notifications/mw-notifications.js",
-				"mw-hotkeys/mw-hotkeys.js"
+				"mw-hotkeys/mw-hotkeys.js",
+				"ext.tmh.player.surround.js"
 			],
 			"styles": [
 				"ext.tmh.player.inline.styles.less",

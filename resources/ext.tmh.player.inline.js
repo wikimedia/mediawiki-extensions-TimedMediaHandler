@@ -89,6 +89,11 @@ class InlinePlayer {
 		// to play that the autoplay hack got during the click. Keep the element.
 		videojs.getTech( 'Html5' ).prototype.movingMediaElementInDOM = true;
 
+		const surroundAudio = require( './ext.tmh.player.surround.js' );
+		videojs.Html5DashJS.hook( 'beforeinitialize', ( player, mediaPlayer ) => {
+			surroundAudio.setup( mediaPlayer );
+		} );
+
 		// Add translations for the plugins
 		// video.js translations don't have region postfixes (yet)
 		videojs.addLanguage( mw.config.get( 'wgUserLanguage' ).split( '-' )[ 0 ], {
