@@ -230,7 +230,7 @@ class TranscodePresets {
 			'audioCodec' => 'mp3',
 			'audioBitrate' => '128k',
 			'samplerate' => '48000',
-			'channels' => '2',
+			'maxChannels' => '2',
 			'type' => 'video/quicktime; codecs="mp4v"',
 		],
 
@@ -481,7 +481,7 @@ class TranscodePresets {
 			'audioCodec' => 'mp3',
 			'audioQuality' => '1',
 			'samplerate' => '44100',
-			'channels' => '2',
+			'maxChannels' => '2',
 			'noUpscaling' => 'true',
 			'novideo' => 'true',
 			'type' => 'audio/mpeg',

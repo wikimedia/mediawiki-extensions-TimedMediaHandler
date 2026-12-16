@@ -665,7 +665,7 @@ class WebVideoTranscodeJob extends Job {
 			'audioQuality' => 'QUALITY',
 			'audioBitrate' => 'BITRATE',
 			'samplerate' => 'SAMPLERATE',
-			'channels' => 'CHANNELS'
+			'maxChannels' => 'CHANNELS'
 		];
 		foreach ( $optToEnv as $opt => $label ) {
 			# Here we're passing the argument directly to the shell, so we want it escaped

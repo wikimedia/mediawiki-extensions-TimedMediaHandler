@@ -4,6 +4,7 @@ namespace MediaWiki\TimedMediaHandler\Tests\Unit\WebVideoTranscode;
 
 use MediaWiki\Config\Config;
 use MediaWiki\FileRepo\File\File;
+use MediaWiki\TimedMediaHandler\TimedMediaHandler;
 use MediaWiki\TimedMediaHandler\WebVideoTranscode\FfmpegOptions;
 use MediaWiki\TimedMediaHandler\WebVideoTranscode\RemuxSources;
 use MediaWiki\TimedMediaHandler\WebVideoTranscode\TranscodePreset;
@@ -19,12 +20,14 @@ class FfmpegOptionsTest extends TestCase {
 	 * @param int $sourceWidth
 	 * @param int $sourceHeight
 	 * @param RemuxSources|null $remux
+	 * @param TimedMediaHandler|false $handler
 	 * @return TestingAccessWrapper
 	 */
 	private function createOptions(
 		int $sourceWidth,
 		int $sourceHeight,
-		?RemuxSources $remux = null
+		?RemuxSources $remux = null,
+		$handler = false
 	): TestingAccessWrapper {
 		$mockFile = $this->createMock( File::class );
 		$mockFile->method( 'getWidth' )
@@ -32,7 +35,7 @@ class FfmpegOptionsTest extends TestCase {
 		$mockFile->method( 'getHeight' )
 			->willReturn( $sourceHeight );
 		$mockFile->method( 'getHandler' )
-			->willReturn( false );
+			->willReturn( $handler );
 		$mockFile->method( 'getLength' )
 			->willReturn( 256 );
 		$mockFile->method( 'getName' )
@@ -371,5 +374,30 @@ class FfmpegOptionsTest extends TestCase {
 			'-map 0:a?',
 			$ffmpeg->ffmpegAddMPEGDASHOptions( '3x1080p.vp9.fmp4.mpd', $transcodePreset, $remux )
 		);
+	}
+
+	public static function provideMaxChannels() {
+		return [
+			'no channel limit' => [ null, 6, '-acodec libopus' ],
+			'5.1 source' => [ '2', 6, '-ac 2 -acodec libopus' ],
+			'stereo source' => [ '2', 2, '-acodec libopus' ],
+			'mono source' => [ '2', 1, '-acodec libopus' ],
+			'unknown channels' => [ '2', 0, '-ac 2 -acodec libopus' ],
+		];
+	}
+
+	/**
+	 * @dataProvider provideMaxChannels
+	 */
+	public function testMaxChannels( ?string $maxChannels, int $fileChannels, string $expected ) {
+		$handler = $this->createMock( TimedMediaHandler::class );
+		$handler->method( 'getAudioChannels' )
+			->willReturn( $fileChannels );
+		$ffmpeg = $this->createOptions( 426, 240, null, $handler );
+		$transcodePreset = new TranscodePreset( [
+			'audioCodec' => 'opus',
+			'maxChannels' => $maxChannels,
+		] );
+		$this->assertSame( $expected, implode( ' ', $ffmpeg->ffmpegAddAudioOptions( $transcodePreset ) ) );
 	}
 }

@@ -35,7 +35,7 @@ class TranscodePresetTest extends TestCase {
 			'videoCodec' => 'vc',
 			'audioCodec' => 'ac',
 			'samplerate' => 'sr',
-			'channels' => 'ch',
+			'maxChannels' => 'ch',
 			'audioBitrate' => 'ab',
 			'slices' => 'sl',
 			'tileColumns' => 'tc',

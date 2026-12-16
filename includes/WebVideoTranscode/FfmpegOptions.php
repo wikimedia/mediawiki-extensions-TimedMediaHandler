@@ -622,6 +622,23 @@ class FfmpegOptions {
 
 	/**
 	 * @param TranscodePreset $options
+	 * @return bool True if the audio has more channels than the preset allows, or an unknown number
+	 */
+	private function needsDownmix( TranscodePreset $options ): bool {
+		if ( !$options->maxChannels ) {
+			return false;
+		}
+		$channels = $this->sourceAudioChannels();
+		return $channels === 0 || $channels > (int)$options->maxChannels;
+	}
+
+	private function sourceAudioChannels(): int {
+		$handler = $this->file->getHandler();
+		return $handler instanceof TimedMediaHandler ? $handler->getAudioChannels( $this->file ) : 0;
+	}
+
+	/**
+	 * @param TranscodePreset $options
 	 * @return string[]
 	 */
 	private function ffmpegAddAudioOptions( TranscodePreset $options ): array {
@@ -635,8 +652,8 @@ class FfmpegOptions {
 		if ( $options->samplerate ) {
 			$opts[] = '-ar ' . (int)$options->samplerate;
 		}
-		if ( $options->channels ) {
-			$opts[] = '-ac ' . (int)$options->channels;
+		if ( $this->needsDownmix( $options ) ) {
+			$opts[] = '-ac ' . (int)$options->maxChannels;
 		}
 
 		if ( $options->audioCodec ) {
