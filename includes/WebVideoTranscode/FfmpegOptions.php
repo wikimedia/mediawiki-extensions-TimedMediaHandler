@@ -177,7 +177,7 @@ class FfmpegOptions {
 			$optsEnv['TMH_OPT_NOAUDIO'] = 'yes';
 		} else {
 			$optsEnv['TMH_OPT_NOAUDIO'] = 'no';
-			if ( $this->remux ) {
+			if ( $this->remux && !$this->needsDownmix( $options ) ) {
 				$optsEnv['TMH_OPTS_AUDIO'] = '-acodec copy';
 			} else {
 				$optsEnv['TMH_OPTS_AUDIO'] = implode( ' ', $this->ffmpegAddAudioOptions( $options ) );
@@ -628,7 +628,7 @@ class FfmpegOptions {
 		if ( !$options->maxChannels ) {
 			return false;
 		}
-		$channels = $this->sourceAudioChannels();
+		$channels = $this->remux?->audioChannels ?? $this->sourceAudioChannels();
 		return $channels === 0 || $channels > (int)$options->maxChannels;
 	}
 

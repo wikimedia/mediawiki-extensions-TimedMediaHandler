@@ -400,4 +400,30 @@ class FfmpegOptionsTest extends TestCase {
 		] );
 		$this->assertSame( $expected, implode( ' ', $ffmpeg->ffmpegAddAudioOptions( $transcodePreset ) ) );
 	}
+
+	public static function provideNeedsDownmixForRemux() {
+		return [
+			'stereo MPEG-DASH source' => [ 2, 6, false ],
+			'5.1 MPEG-DASH source' => [ 6, 6, true ],
+			'5.1 WebM transcode source' => [ null, 6, true ],
+			'stereo WebM transcode source' => [ null, 2, false ],
+			'mono WebM transcode source' => [ null, 1, false ],
+			'WebM transcode source with unknown channels' => [ null, 0, true ],
+		];
+	}
+
+	/**
+	 * @dataProvider provideNeedsDownmixForRemux
+	 */
+	public function testNeedsDownmixForRemux( ?int $remuxChannels, int $fileChannels, bool $expected ) {
+		$handler = $this->createMock( TimedMediaHandler::class );
+		$handler->method( 'getAudioChannels' )
+			->willReturn( $fileChannels );
+		$ffmpeg = $this->createOptions( 426, 240, new RemuxSources( [ 'v0' ], 0, $remuxChannels ), $handler );
+		$transcodePreset = new TranscodePreset( [
+			'audioCodec' => 'opus',
+			'maxChannels' => '2',
+		] );
+		$this->assertSame( $expected, $ffmpeg->needsDownmix( $transcodePreset ) );
+	}
 }

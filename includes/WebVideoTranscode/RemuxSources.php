@@ -19,10 +19,12 @@ class RemuxSources {
 	 *   track, to join in order
 	 * @param int|null $audioInput Index of the source that carries the audio, null
 	 *   if there is no audio
+	 * @param int|null $audioChannels Number of audio channels, null if the same as the source file
 	 */
 	public function __construct(
 		public readonly array $sources,
 		public readonly ?int $audioInput = 0,
+		public readonly ?int $audioChannels = null,
 	) {
 	}
 
@@ -130,7 +132,7 @@ class RemuxSources {
 			}
 			$sources[] = $paths;
 		}
-		return new self( $sources, $audio ? count( $video ) : null );
+		return new self( $sources, $audio ? count( $video ) : null, $audio[0]->channels ?? null );
 	}
 
 	/**
