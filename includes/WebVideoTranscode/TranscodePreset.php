@@ -39,8 +39,11 @@ class TranscodePreset {
 	/** @var string|null The audio sample rate in Hz (e.g., "48000"). Corresponds to ffmpeg option: -ar */
 	public ?string $samplerate = null;
 
-	/** @var string|null The number of audio channels (e.g., "2" for stereo). Corresponds to ffmpeg option: -ac */
-	public ?string $channels = null;
+	/**
+	 * @var string|null The maximum number of audio channels (e.g., "2" for stereo), more get downmixed.
+	 *   Corresponds to ffmpeg option: -ac
+	 */
+	public ?string $maxChannels = null;
 
 	/** @var string|null The target audio bitrate (e.g., "128k"). Corresponds to ffmpeg option: -b:a */
 	public ?string $audioBitrate = null;
