@@ -29,6 +29,7 @@
 		"wmf": {
 			"repository": "https://gerrit.wikimedia.org/g/mediawiki/extensions/TimedMediaHandler/",
 			"linkMap": {
+				"mw.Title": "https://doc.wikimedia.org/mediawiki-core/master/js/mw.Title.html",
 				"videojs.Player": "https://docs.videojs.com/player",
 				"videojs.Plugin": "https://docs.videojs.com/plugin",
 				"videojs.Button": "https://docs.videojs.com/button",

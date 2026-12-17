@@ -150,6 +150,31 @@ span[ typeof~='mw:File' ] .video-js {
 	}
 }
 
+/* The file that is loaded in the audio bar */
+.mw-tmh-player.mw-tmh-player-in-audiobar.audio .mw-tmh-play .mw-tmh-play-icon {
+	background-color: #36c;
+}
+
+.mw-tmh-player.mw-tmh-player-playing.audio .mw-tmh-play .mw-tmh-play-icon {
+	/* @embed */
+	background-image: url( pause-invert.svg );
+}
+
+.mw-tmh-player.mw-tmh-player-loading .mw-tmh-play {
+	overflow: hidden;
+
+	&::after {
+		content: '';
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 40%;
+		height: 4px;
+		background-color: #fff;
+		animation: mw-tmh-player-progress-bar-slide 1.5s infinite linear;
+	}
+}
+
 @supports ( aspect-ratio: 1 / 1 ) {
 	.mw-tmh-player.video > .mw-tmh-play .mw-tmh-play-icon {
 		width: auto;

@@ -425,6 +425,7 @@
 				"mediawiki.Title"
 			],
 			"messages": [
+				"timedmedia-audiobar-pause",
 				"timedmedia-play-audio",
 				"timedmedia-play-video",
 				"timedmedia-subtitles-available",
@@ -451,6 +452,60 @@
 			],
 			"messages": [
 				"timedmedia-dialog-close"
+			]
+		},
+		"ext.tmh.player.audiobar": {
+			"class": "MediaWiki\\ResourceLoader\\CodexModule",
+			"codexStyleOnly": true,
+			"codexComponents": [
+				"CdxButton",
+				"CdxIcon",
+				"CdxToggleButton"
+			],
+			"packageFiles": [
+				"mw-audiobar/mw-audiobar.js",
+				{
+					"name": "mw-audiobar/icons.json",
+					"callback": "MediaWiki\\ResourceLoader\\CodexModule::getIcons",
+					"callbackParam": [
+						"cdxIconClose",
+						"cdxIconMoveFirst",
+						"cdxIconMoveLast",
+						"cdxIconPause",
+						"cdxIconPlay",
+						"cdxIconSubtitle"
+					]
+				}
+			],
+			"styles": [
+				"mw-audiobar/mw-audiobar.less"
+			],
+			"skinStyles": {
+				"minerva": [
+					"mw-audiobar/mw-audiobar.minerva.less"
+				]
+			},
+			"dependencies": [
+				"ext.tmh.player",
+				"mediawiki.jqueryMsg",
+				"mediawiki.language"
+			],
+			"messages": [
+				"timedmedia-audiobar-current-position",
+				"timedmedia-audiobar-label",
+				"timedmedia-audiobar-next",
+				"timedmedia-audiobar-pause",
+				"timedmedia-audiobar-position",
+				"timedmedia-audiobar-previous",
+				"timedmedia-audiobar-rate",
+				"timedmedia-audiobar-subtitles",
+				"timedmedia-audiobar-type",
+				"timedmedia-dialog-close",
+				"timedmedia-duration",
+				"timedmedia-play-audio",
+				"videojs-a11y-seek-backward",
+				"videojs-a11y-seek-forward",
+				"videojs-rate-change"
 			]
 		},
 		"ext.tmh.player.inline": {

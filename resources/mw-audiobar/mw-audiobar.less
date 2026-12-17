@@ -1,0 +1,240 @@
+@import 'mediawiki.skin.variables.less';
+@import 'mediawiki.mixins.less';
+
+// @min-size-interactive-touch + @spacing-150 + two lines of text
+@audiobar-height: ~'calc( 68px + 2.75rem )';
+@captions-height: 3.75rem;
+// Three lines
+@captions-height-mobile: 6.5rem;
+
+.mw-tmh-audiobar {
+	box-sizing: border-box;
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: @z-index-fixed;
+	padding: @spacing-100 @spacing-75 ~'calc( @{spacing-50} + env( safe-area-inset-bottom, 0px ) )';
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) auto auto;
+	column-gap: @spacing-100;
+	border-top: @border-subtle;
+	background-color: @background-color-base;
+	color: @color-base;
+	font-family: @font-family-base;
+	font-size: @font-size-medium;
+	line-height: @line-height-small;
+
+	&-type {
+		font-size: @font-size-x-small;
+		color: @color-subtle;
+	}
+
+	&-title {
+		display: block;
+		width: fit-content;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-weight: @font-weight-bold;
+
+		&,
+		&:visited {
+			color: @color-base;
+		}
+	}
+
+	&-time,
+	&-controls,
+	&-progress {
+		/* @noflip */
+		direction: ltr;
+	}
+
+	&-time {
+		font-variant-numeric: tabular-nums;
+	}
+
+	&-sr-only {
+		.mixin-screen-reader-text();
+	}
+
+	&-controls {
+		grid-row: 4;
+		grid-column: ~'1 / -1';
+		display: grid;
+		// Equal side columns keep the play button in the center
+		grid-template-columns: 1fr repeat( 5, auto ) 1fr;
+		align-items: center;
+		gap: @spacing-50;
+
+		> :first-child {
+			grid-column-start: 2;
+		}
+
+		@media ( max-width: @max-width-breakpoint-mobile ) {
+			gap: @spacing-25;
+		}
+	}
+
+	&-extra {
+		display: flex;
+		align-items: center;
+		gap: inherit;
+	}
+
+	// More specific than .cdx-button
+	& &-close {
+		// Keep it square
+		align-self: start;
+		// Same spacing as on the side
+		margin-top: @spacing-75 - @spacing-100;
+	}
+
+	& &-rate {
+		// The widest option sets the width
+		padding: 0;
+		font-weight: @font-weight-normal;
+		appearance: none;
+		text-align: center;
+		text-align-last: center;
+
+		option {
+			background-color: @background-color-base;
+			color: @color-base;
+		}
+	}
+
+	&-captions {
+		box-sizing: border-box;
+		grid-column: ~'1 / -1';
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: @captions-height;
+		margin: -@spacing-100 -@spacing-75 @spacing-100;
+		padding: @spacing-75 @spacing-100;
+		background-color: @background-color-neutral-subtle;
+		color: @color-base;
+		font-size: @font-size-x-large;
+		line-height: @line-height-small;
+		text-align: center;
+		white-space: pre-line;
+
+		@media ( max-width: @max-width-breakpoint-mobile ) {
+			min-height: @captions-height-mobile;
+			font-size: @font-size-large;
+		}
+	}
+
+	&-captions-past {
+		color: @color-subtle;
+	}
+
+	&-progress {
+		--played: 0%;
+		--buffered: 0%;
+		--thumb-opacity: 0;
+		appearance: none;
+		// Above the captions
+		position: relative;
+		grid-column: ~'1 / -1';
+		width: ~'calc( 100% + 2 * @{spacing-75} )';
+		// Larger than the visible line, as a pointer target
+		// px like the margins, @size-100 depends on the font size
+		height: 16px;
+		// Center the line on the top edge of the player
+		margin: -( @spacing-100 + @spacing-50 ) -@spacing-75 @spacing-50;
+		background: transparent;
+		cursor: pointer;
+		// High contrast modes remove the colors that show the position
+		forced-color-adjust: none;
+
+		.track() {
+			height: 3px;
+			border: 0;
+			// blue400 in dark mode, @background-color-progressive stays blue700
+			/* @noflip */
+			background: linear-gradient( to right, @color-progressive var( --played ), @background-color-progressive-subtle--active var( --played ) var( --buffered ), @background-color-progressive-subtle--hover var( --buffered ) );
+		}
+
+		.thumb() {
+			appearance: none;
+			box-sizing: border-box;
+			width: 12px;
+			height: 12px;
+			border: 0;
+			border-radius: @border-radius-circle;
+			// @background-color-progressive has no dark variant
+			background-color: @color-progressive;
+			opacity: var( --thumb-opacity );
+		}
+
+		// Browsers drop a rule that has an unknown pseudo-element, so don't combine these
+		&::-webkit-slider-runnable-track {
+			.track();
+		}
+
+		&::-moz-range-track {
+			.track();
+		}
+
+		&::-webkit-slider-thumb {
+			.thumb();
+			margin-top: -4.5px;
+		}
+
+		&::-moz-range-thumb {
+			.thumb();
+		}
+
+		&:hover,
+		&:focus-visible {
+			--thumb-opacity: 1;
+		}
+	}
+}
+
+.mw-tmh-audiobar-loading .mw-tmh-audiobar-progress {
+	animation: mw-tmh-audiobar-pulse 600ms infinite alternate;
+}
+
+@keyframes mw-tmh-audiobar-pulse {
+	to {
+		opacity: 0.3;
+	}
+}
+
+// Keep the end of the page reachable
+.mw-tmh-audiobar-open {
+	.page-end( @audiobar-height );
+}
+
+.mw-tmh-audiobar-has-captions {
+	.page-end( ~'calc( @{audiobar-height} + @{captions-height} )' );
+
+	@media ( max-width: @max-width-breakpoint-mobile ) {
+		.page-end( ~'calc( @{audiobar-height} + @{captions-height-mobile} )' );
+	}
+}
+
+.page-end( @height ) {
+	// Do not let the bar cover the focused element
+	scroll-padding-bottom: @height;
+
+	// Not body padding: Minerva's body has height 100%, and the content overflows it
+	body::after {
+		content: '';
+		display: block;
+		// Legacy Vector has floats in its footer
+		clear: both;
+		height: @height;
+	}
+}
+
+@media print {
+	.mw-tmh-audiobar {
+		display: none;
+	}
+}

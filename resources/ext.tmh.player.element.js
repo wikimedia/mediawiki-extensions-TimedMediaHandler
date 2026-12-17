@@ -65,6 +65,7 @@ class MediaElement {
 		this.$element = $( element );
 		this.isAudio = element.tagName.toLowerCase() === 'audio';
 		this.$placeholder = null;
+		this.audioState = null;
 
 		const $hlsSources = this.$element.children( 'source[type^="application/vnd.apple.mpegurl"]' );
 		if ( $hlsSources.length && MediaElement.failsHls( element ) ) {
@@ -172,6 +173,9 @@ class MediaElement {
 			this.$placeholder.addClass( 'mw-file-element' );
 		}
 
+		if ( this.usesAudioBar() ) {
+			this.$placeholder.data( 'mwTmhMediaElement', this );
+		}
 		this.$element.replaceWith( this.$placeholder );
 
 		if ( playing ) {
@@ -212,14 +216,80 @@ class MediaElement {
 		return null;
 	}
 
+	/**
+	 * @return {mw.Title|null} Title of the file
+	 */
+	getTitle() {
+		const resource = this.element.getAttribute( 'resource' );
+		const title = resource ?
+			decodeURIComponent( resource.slice( resource.lastIndexOf( '/' ) + 1 ) ) :
+			this.element.dataset.mwtitle;
+		return title ? mw.Title.newFromText( title, mw.config.get( 'wgNamespaceIds' ).file ) : null;
+	}
+
 	isInline() {
-		if ( this.element.classList.contains( 'mw-tmh-inline' ) ) {
-			return true;
+		return this.element.classList.contains( 'mw-tmh-inline' );
+	}
+
+	/**
+	 * @return {boolean} Whether this plays in the audio bar instead of video.js
+	 */
+	usesAudioBar() {
+		return this.isAudio && !this.isInline();
+	}
+
+	/**
+	 * Show on the placeholder what the audio bar does with this element
+	 *
+	 * @param {string|null} state 'loading', 'playing', 'paused' or null if not in the audio bar
+	 */
+	setAudioState( state ) {
+		this.audioState = state;
+		this.$placeholder
+			.toggleClass( 'mw-tmh-player-in-audiobar', state !== null )
+			.toggleClass( 'mw-tmh-player-loading', state === 'loading' )
+			.toggleClass( 'mw-tmh-player-playing', state === 'playing' )
+			.find( '.mw-tmh-play' ).attr( 'title', state === 'playing' ?
+				mw.msg( 'timedmedia-audiobar-pause' ) :
+				mw.msg( 'timedmedia-play-audio' )
+			);
+	}
+
+	/**
+	 * Play in the audio bar, or pause and resume if it already has this element
+	 */
+	toggleInAudioBar() {
+		if ( this.audioState === 'loading' ) {
+			return;
 		}
-		if ( this.isAudio && this.$element.find( 'track' ).length === 0 ) {
-			return true;
+		const openOrToggle = () => {
+			const audioBar = require( 'ext.tmh.player.audiobar' );
+			if ( audioBar.current === this ) {
+				audioBar.togglePlay();
+			} else {
+				audioBar.open( this );
+			}
+		};
+		if ( mw.loader.getState( 'ext.tmh.player.audiobar' ) === 'ready' ) {
+			// Play during the click: no autoplay hack, which restarts the download
+			openOrToggle();
+			return;
 		}
-		return false;
+		// The module can take a while to load, so respond to the click now
+		this.setAudioState( 'loading' );
+		this.bustAutoplay();
+		mw.loader.using( 'ext.tmh.player.audiobar' ).then( openOrToggle )
+			.catch( () => this.setAudioState( null ) );
+	}
+
+	/**
+	 * @return {MediaElement[]} Audio elements of the page that play in the audio bar
+	 */
+	static getAudioElements() {
+		// eslint-disable-next-line no-jquery/no-global-selector
+		return $( '.mw-tmh-player.audio' ).get()
+			.map( ( placeholder ) => $( placeholder ).data( 'mwTmhMediaElement' ) )
+			.filter( Boolean );
 	}
 
 	/**
@@ -260,10 +330,15 @@ class MediaElement {
 	}
 
 	/**
-	 * Method to load the player inline or open a dialog and
-	 * play the element in the dialog.
+	 * Method to load the player inline, play audio in the audio bar,
+	 * or open a dialog and play the element in the dialog.
 	 */
 	playInlineOrOpenDialog() {
+		if ( this.usesAudioBar() ) {
+			this.toggleInAudioBar();
+			return;
+		}
+
 		MediaElement.$interstitial = $( '<div>' ).addClass( 'mw-tmh-player-interstitial' )
 			.append( $( '<div>' ).addClass( 'mw-tmh-player-progress' )
 				.append( $( '<div>' ).addClass( 'mw-tmh-player-progress-bar' ) ) )
@@ -369,5 +444,8 @@ MediaElement.currentlyPlaying = false;
  * @type {jQuery?}
  */
 MediaElement.$interstitial = null;
+
+MediaElement.secondsToDurationString = secondsToDurationString;
+MediaElement.secondsToDurationLongString = secondsToDurationLongString;
 
 module.exports = MediaElement;
