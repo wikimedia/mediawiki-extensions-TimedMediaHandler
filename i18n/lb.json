@@ -86,7 +86,9 @@
 	"timedmedia-subtitle-no-subtitles": "Et gëtt am Moment keng Ënnertitelen op $1 fir dëse Mediefichier. Dir kënnt [{{fullurl:{{FULLPAGENAME}}|action=edit}} dës Säit änneren], fir se derbäizesetzen.",
 	"timedmedia-subtitle-remote-link": "Dir kënnt [$1 d'Beschreiwungssäit] fir dëse Fichier op $2 gesinn",
 	"timedmedia-subtitles-available": "Ënnertitelen disponibel",
+	"timedmedia-subtitle-validation-item": "Zeil $1: $2",
 	"timedmedia-subtitle-validation-more": "… an {{PLURAL:$1|ee weidere Problem|$1 weider Problemer}}",
+	"timedmedia-variable-bitrate": "Variabel",
 	"timedmedia-file": "Fichier",
 	"timedmedia-dialog-close": "Mediaplayer zoumaachen",
 	"timedmedia-duration-hms": "{{PLURAL:$1|$1 Stonn|$1 Stonnen}}, {{PLURAL:$2|$2 Minutt|$2 Minutten}} a(n) {{PLURAL:$3|$3 Sekonn|$3 Sekonnen}}",
@@ -104,5 +106,7 @@
 	"videojs-endcard-share": "Deelen",
 	"videojs-endcard-embed-copy": "Kopéieren",
 	"videojs-endcard-copied": "An den Tëschespäicher kopéiert!",
-	"videojs-endcard-copy-failed": "Kann net an den Tëschespäicher kopéiert ginn"
+	"videojs-endcard-copy-failed": "Kann net an den Tëschespäicher kopéiert ginn",
+	"videojs-a11y-pause": "Pauséiert",
+	"videojs-a11y-muted": "Stommgeschalt"
 }

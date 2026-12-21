@@ -101,7 +101,7 @@
 	"timedmedia-subtitle-new-go": "作成",
 	"timedmedia-subtitle-language": "$1{{BIDI:（$2）}}",
 	"timedmedia-subtitle-no-video": "現在の字幕ページに関連付けられた動画はありません。",
-	"timedmedia-subtitle-no-subtitles": "現在、この動画には$1の字幕はありませんが、[{{fullurl:{{FULLPAGENAME}}|action=edit}} このページを編集]して追加できます。",
+	"timedmedia-subtitle-no-subtitles": "現在、このメディア ファイルには $1 の字幕はありません。[{{fullurl:{{FULLPAGENAME}}|action=edit}} このページを編集]して追加できます。",
 	"timedmedia-subtitle-remote": "このファイルの字幕は$1でホストされています",
 	"timedmedia-subtitle-remote-link": "$2 でこのファイルの[$1 解説ページを閲覧]できます",
 	"timedmedia-subtitles-available": "字幕を使用できます。",
