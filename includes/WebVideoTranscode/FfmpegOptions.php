@@ -133,8 +133,7 @@ class FfmpegOptions {
 
 			$videoOpts = array_merge( $videoOpts, $this->ffmpegAddVideoBitrateOptions( $options ) );
 			if ( !$this->remux ) {
-				// If necessary, add deinterlacing options
-				$videoOpts = array_merge( $videoOpts, $this->ffmpegAddDeinterlaceOptions( $options ) );
+				$videoOpts = array_merge( $videoOpts, $this->ffmpegAddVideoFilterOptions( $options ) );
 				// Add size options:
 				if ( count( $options->videoRenditions ) == 0 ) {
 					$videoOpts = array_merge(
@@ -608,16 +607,24 @@ class FfmpegOptions {
 	 * @param TranscodePreset $options
 	 * @return string[]
 	 */
-	private function ffmpegAddDeinterlaceOptions( TranscodePreset $options ): array {
+	private function ffmpegAddVideoFilterOptions( TranscodePreset $options ): array {
+		$filters = [];
 		if ( $this->isInterlaced() ) {
 			if ( $this->shouldFrameDouble( $options ) ) {
 				// Send one frame per field for full motion smoothness.
-				return [ '-vf yadif=1' ];
+				$filters[] = 'yadif=1';
+			} else {
+				// Send one frame per field
+				$filters[] = 'yadif=0';
 			}
-			// Send one frame per field
-			return [ '-vf yadif=0' ];
 		}
-		return [];
+		if ( count( $options->videoRenditions ) > 0 ) {
+			// missing sample aspect ratio causes dash muxer to fail (T449973)
+			// sar keeps a known sample aspect ratio and sets an unknown one to 1:1
+			// increase max from its default of 100, which would round ratios like 427:426 to 1:1
+			$filters[] = 'setsar=sar:max=1000000';
+		}
+		return $filters ? [ '-vf ' . implode( ',', $filters ) ] : [];
 	}
 
 	/**
