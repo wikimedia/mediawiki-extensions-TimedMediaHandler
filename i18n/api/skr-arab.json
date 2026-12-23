@@ -1,0 +1,31 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"apihelp-query+transcodestatus-summary": "ݙتے گئے فائل صفحے کیتے ٹرانس کوڈ حیثیت گھنو۔",
+	"apihelp-query+transcodestatus-example-1": "[[:File:Clip.webm]] کیتے ٹرانس کوڈ حیثیت گھنو",
+	"apihelp-query+videoinfo-summary": "imageinfo کوں ویڈیو ماخذ (مشتق) معلومات شامل کرݨ کیتے ودھیندے",
+	"apihelp-query+videoinfo-example-1": "[[:File:Folgers.ogv]] بارے معلومات منگو",
+	"apihelp-query+videoinfo-paramvalue-prop-derivatives": "آڈیو یا ویڈیو فائل دے مختلف فارمیٹ اتے کوالٹی ورژناں دی صف شامل کریندی ہے جیڑھے دستیاب ہن۔",
+	"apihelp-query+videoinfo-paramvalue-prop-timedtext": "آڈیو یا ویڈیو فائل دے ذیلی عنواناں، کیپشناں اتے تفصیلاں دی صف شامل کریندی ہے جیڑھے دستیاب ہن۔",
+	"apihelp-timedtext-summary": "&lt;track&gt; عناصر دے ورتݨ کیتے ویلے آلا متن مواد فراہم کریندی ہے",
+	"apihelp-timedtext-param-title": "اوں میڈیا فائل دا عنوان جیندے کیتے ویلے آلا متن گھنݨا ہے",
+	"apihelp-timedtext-param-pageid": "اوں میڈیا فائل دی pageid جیندے کیتے ویلے آلا متن گھنݨا ہے",
+	"apihelp-timedtext-param-trackformat": "او فائل فارمیٹ جیندے وچ ویلے آلا متن واپس کرݨا ہے",
+	"apihelp-timedtext-param-lang": "اوں ویلے آلے متن دی زبان جیڑھا گھنݨا ہے",
+	"apihelp-timedtext-example-1": "جرمن وچ فائل Example.ogv کیتے SRT ذیلی عنوان فائل گھنو",
+	"apihelp-transcodereset-summary": "'transcode-reset' حق آلے صارف ٹرانس کوڈ کم کُوں ری سیٹ اتے دوبارہ چلا سڳدن۔",
+	"apihelp-transcodereset-param-title": "میڈیا فائل دا عنوان۔",
+	"apihelp-transcodereset-param-transcodekey": "او ٹرانس کوڈ کنجی جیڑھی تسیں ری سیٹ کرݨا چاہندے ہو۔ [[Special:ApiHelp/query+transcodestatus|action=query&prop=transcodestatus]] توں گھنو۔",
+	"apihelp-transcodereset-example-1": "[[:File:Clip.webm]] کیتے سارے ٹرانس کوڈ ٻیا مقرر کرو",
+	"apihelp-transcodereset-example-2": "[[:File:Clip.webm]] کیتے '360_560kbs.webm' ٹرانس کوڈ کلید ٻیا مقرر کرو",
+	"apierror-timedmedia-disabledtranscode": "ایں وکی تے ٹرانس کوڈ بند ہے۔",
+	"apierror-timedmedia-invalidtranscodetitle": "$1 ٹرانس کوڈ کیتے موزوں کائنی۔",
+	"apierror-timedmedia-badtranscodekey": "غلط یا بند ٹرانس کوڈ کنجی: $1",
+	"apierror-timedmedia-notenoughtimereset": "ایں ٹرانس کوڈ دے آخری ری سیٹ توں کافی ویلا کائنی گزریا۔ ایں ٹرانس کوڈ کُوں ری سیٹ کرݨ تئیں $1۔",
+	"apierror-timedmedia-lang-notfound": "منگی گئی زبان کائنی لبھی",
+	"apierror-timedmedia-no-timedtext-support": "کوئی TimedText سہارا کائنی",
+	"apierror-timedmedia-notlocal": "فائل مقامی کائنی"
+}
