@@ -22,7 +22,7 @@
 			"LowensteinYang"
 		]
 	},
-	"timedmediahandler-desc": "音訊、影片與字幕處理程式，支援的格式包含 WebM、Ogg Theora、Vorbis、srt",
+	"timedmediahandler-desc": "聲音、影片、與字幕的處理程式，支援的格式包含 WebM、Ogg Theora、Vorbis、srt",
 	"timedmedia-ogg-short-audio": "Ogg $1 聲音檔案，$2",
 	"timedmedia-ogg-short-video": "Ogg $1 影片檔，$2",
 	"timedmedia-ogg-short-general": "Ogg $1 媒體檔案，$2",
@@ -153,7 +153,7 @@
 	"timedmedia-subtitle-no-subtitles": "此影片目前沒有$1的字幕，您可以[{{fullurl:{{FULLPAGENAME}}|action=edit}} 編輯此頁面]來增加字幕。",
 	"timedmedia-subtitle-remote": "此檔案的字幕位於 $1",
 	"timedmedia-subtitle-remote-link": "您可於$2檢視此檔案的[$1 描述頁面]",
-	"timedmedia-subtitles-available": "字幕可用。",
+	"timedmedia-subtitles-available": "翻譯字幕可用。",
 	"timedmedia-derivative-state-transcodes": "{{PLURAL:$1|$1 個轉碼工作}}",
 	"timedmedia-derivative-state-active": "{{PLURAL:$1|$1 個正在執行的轉碼工作}}",
 	"timedmedia-derivative-state-queued": "{{PLURAL:$1|$1 個在序列中的轉碼工作}}",
