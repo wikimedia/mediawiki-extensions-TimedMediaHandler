@@ -122,6 +122,7 @@
 	"timedmedia-variable-bitrate": "متغیر",
 	"timedmedia-file": "فائل",
 	"timedmedia-dialog-close": "میڈیا پلیئر بند کرو",
+	"timedmedia-audiobar-type": "آڈیو",
 	"timedmedia-duration-hms": "{{PLURAL:$1|$1 گھنٹہ|$1 گھنٹے}}، {{PLURAL:$2|$2 منٹ}} تے {{PLURAL:$3|$3 سیکنڈ}}",
 	"timedmedia-duration-ms": "{{PLURAL:$1|$1 منٹ}} تے {{PLURAL:$2|$2 سیکنڈ}}",
 	"timedmedia-duration-s": "{{PLURAL:$1|$1 سیکنڈ}}",
