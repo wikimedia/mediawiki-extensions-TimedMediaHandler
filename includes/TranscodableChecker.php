@@ -5,12 +5,12 @@ namespace MediaWiki\TimedMediaHandler;
 use MediaWiki\Config\Config;
 use MediaWiki\FileRepo\File\File;
 use MediaWiki\FileRepo\RepoGroup;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\Page\PageIdentity;
 use MediaWiki\TimedMediaHandler\Handlers\MP4Handler\MP4Handler;
 use MediaWiki\TimedMediaHandler\Handlers\MPEGHandler\MPEGHandler;
 use MediaWiki\TimedMediaHandler\Handlers\OggHandler\OggHandler;
 use MediaWiki\TimedMediaHandler\Handlers\WebMHandler\WebMHandler;
+use MediaWiki\Title\LinkTarget;
 
 /**
  * @ingroup Extensions
